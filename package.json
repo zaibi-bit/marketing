@@ -1,0 +1,44 @@
+{
+  "name": "mailpilot",
+  "version": "1.2.0-gmail",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "db:push": "prisma db push",
+    "typecheck": "tsc --noEmit",
+    "gmail:sync": "curl -s -X POST -H \"Authorization: Bearer $CRON_SECRET\" ${APP_URL:-http://localhost:3000}/api/gmail/sync-replies"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "bcryptjs": "^2.4.3",
+    "jose": "^6.0.10",
+    "lucide-react": "^0.468.0",
+    "next": "^15.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2",
+    "nodemailer": "^6.9.16",
+    "imapflow": "^1.0.164",
+    "mailparser": "^3.7.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "prisma": "^6.5.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "eslint": "^9.22.0",
+    "eslint-config-next": "^15.2.0",
+    "@types/nodemailer": "^6.4.17",
+    "@types/mailparser": "^3.4.5",
+    "@eslint/eslintrc": "^3.3.1"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
