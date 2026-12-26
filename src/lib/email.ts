@@ -87,6 +87,21 @@ export async function sendNotification(to: string, subject: string, html: string
   }
 }
 
+export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
+  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172033">
+    <h2>Reset your MailPilot password</h2>
+    <p>We received a request to reset the password for your MailPilot account.</p>
+    <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#62dfbd;color:#071b1b;text-decoration:none;border-radius:8px;font-weight:bold">Reset password</a></p>
+    <p>This link expires in 30 minutes and can be used once. If you did not request this, you can ignore this email.</p>
+  </div>`;
+  await getTransporter().sendMail({
+    from: fromAddress(),
+    to,
+    subject: 'Reset your MailPilot password',
+    html,
+  });
+}
+
 export function safeHtml(input: string) {
   return input.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 }
