@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  passwordHash String
+  dailyLimit   Int            @default(300)
+  createdAt    DateTime       @default(now())
+  contacts     Contact[]
+  campaigns    Campaign[]
+  notifications Notification[]
+  inboundEmails InboundEmail[]
+}
+
+model Contact {
+  id                String               @id @default(cuid())
+  userId            String
+  email             String
+  name              String?
+  status            ContactStatus        @default(SUBSCRIBED)
+  source            String               @default("manual")
+  consentAt         DateTime?
+  createdAt         DateTime             @default(now())
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaignRecipients CampaignRecipient[]
+  @@unique([userId, email])
+  @@index([userId, status])
+}
+
+enum ContactStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+  BOUNCED
+}
+
+model Campaign {
+  id          String               @id @default(cuid())
+  userId      String
+  name        String
+  subject     String
+  html        String
+  status      CampaignStatus       @default(DRAFT)
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  sentCount   Int                  @default(0)
+  failedCount Int                  @default(0)
+  createdAt   DateTime             @default(now())
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipients  CampaignRecipient[]
+  inboundEmails InboundEmail[]
+  @@index([userId, createdAt])
+}
+
+enum CampaignStatus {
+  DRAFT
+  QUEUED
+  SENDING
+  SENT
+  PAUSED
+  FAILED
+}
+
+model CampaignRecipient {
+  id                String         @id @default(cuid())
+  campaignId        String
+  contactId         String
+  status            RecipientStatus @default(PENDING)
+  providerMessageId String?
+  sentAt            DateTime?
+  error             String?
+  attempts          Int             @default(0)
+  claimedAt         DateTime?
+  nextAttemptAt     DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  campaign          Campaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact           Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  @@unique([campaignId, contactId])
+  @@index([status, nextAttemptAt])
+  @@index([providerMessageId])
+  @@index([sentAt])
+}
+
+enum RecipientStatus {
+  PENDING
+  PROCESSING
+  SENT
+  DELIVERED
+  OPENED
+  CLICKED
+  REPLIED
+  BOUNCED
+  FAILED
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, read, createdAt])
+}
+
+model InboundEmail {
+  id         String   @id @default(cuid())
+  messageId  String?  @unique
+  userId     String?
+  campaignId String?
+  fromEmail  String
+  toEmail    String?
+  subject    String?
+  text       String?
+  html       String?
+  receivedAt DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  campaign   Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  @@index([userId, receivedAt])
+  @@index([campaignId])
+}
+
+model DailyUsage {
+  id     String @id @default(cuid())
+  userId String
+  day    String
+  sent   Int    @default(0)
+  @@unique([userId, day])
+}

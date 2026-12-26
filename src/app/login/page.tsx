@@ -1,0 +1,1 @@
+import {AuthForm} from '@/components/auth-form';import {getUser} from '@/lib/auth';import {redirect} from 'next/navigation';export default async function Login(){if(await getUser())redirect('/');return <AuthForm mode="login"/>}
